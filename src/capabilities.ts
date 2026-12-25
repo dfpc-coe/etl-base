@@ -29,7 +29,7 @@ export enum StaticCapabilitiesVersion {
  *
  * Sub-resources of a Core Entity are layered on their parent - `assignment`
  * and `effect` routes also require the matching `event` level, and `timeline`
- * routes also require `event:read` or `device:read` for the Entity's kind -
+ * & `blob` routes also require `event:read` or `device:read` for the Entity's kind -
  * `mission-feature`, `mission-layer`, `mission-log`, `mission-file` and
  * `mission-user` routes also require `mission:read`
  */
@@ -41,6 +41,7 @@ export const PERMISSIONS: Record<string, Array<string>> = {
     assignment: ['create', 'read', 'update', 'delete'],
     effect: ['create', 'read', 'update', 'delete'],
     timeline: ['create', 'read', 'update', 'delete'],
+    blob: ['create', 'read', 'update', 'delete'],
     device: ['create', 'read', 'update', 'delete'],
     search: ['read'],
     group: ['read', 'update'],

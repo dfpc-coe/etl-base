@@ -44,7 +44,7 @@ export class APIAuthToken extends APIAuth {
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- CloudTAKAPI.fetch always passes a plain header object
         const headers = opts.headers as Record<string, string> | undefined;
 
-        if (!headers || !headers['Authorization']) {
+        if (url.origin === api.url.origin && (!headers || !headers['Authorization'])) {
             opts.headers = {
                 ...headers,
                 Authorization: `Bearer ${this.token}`

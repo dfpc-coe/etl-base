@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import type { Server } from 'node:http';
 import { Type } from '@sinclair/typebox';
 import type Schema from '@openaddresses/batch-schema';
-import TaskBase, { DataFlowType, InvocationType } from '../index.js';
+import TaskBase, { DataFlowType, InvocationType, handler } from '../index.js';
 
 process.env.ETL_API = 'http://localhost:5001';
 process.env.ETL_LAYER = '1';
@@ -111,4 +111,42 @@ test('controlWebhooks - rawBody absent by default', async () => {
     } finally {
         server.close();
     }
+});
+
+function lambdaEvent(method: string, rawPath: string, body?: string) {
+    return {
+        version: '2.0',
+        routeKey: '$default',
+        rawPath,
+        rawQueryString: '',
+        headers: { 'content-type': 'application/json' },
+        requestContext: { http: { method, path: rawPath, sourceIp: '127.0.0.1' } },
+        body,
+        isBase64Encoded: false
+    };
+}
+
+test('handler - webhook Lambda events are served by controlWebhooks', async () => {
+    WebhookTask.seen = [];
+    const task = new WebhookTask(undefined, { logging: { event: false, webhooks: false }, webhooks: { rawBody: true } });
+
+    const json = '{"hello": "world", "n": 1}';
+
+    const res = await handler(task, lambdaEvent('POST', '/hook', json), {});
+
+    assert.partialDeepStrictEqual(res, {
+        statusCode: 200,
+        isBase64Encoded: false,
+        body: '{"status":200}'
+    });
+
+    assert.deepEqual(WebhookTask.seen, [{
+        rawBody: json,
+        body: { hello: 'world', n: 1 },
+        type: 'application/json'
+    }]);
+
+    const missing = await handler(task, lambdaEvent('GET', '/unknown/route'), {});
+
+    assert.partialDeepStrictEqual(missing, { statusCode: 404 });
 });

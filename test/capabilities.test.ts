@@ -108,6 +108,7 @@ test('PERMISSIONS', () => {
         assignment: ['create', 'read', 'update', 'delete'],
         effect: ['create', 'read', 'update', 'delete'],
         timeline: ['create', 'read', 'update', 'delete'],
+        blob: ['create', 'read', 'update', 'delete'],
         device: ['create', 'read', 'update', 'delete'],
         search: ['read'],
         group: ['read', 'update'],

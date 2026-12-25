@@ -6,6 +6,7 @@ import Event from './api/event.js';
 import Device from './api/device.js';
 import Assignment from './api/assignment.js';
 import Timeline from './api/timeline.js';
+import Blob from './api/blob.js';
 
 /**
  * Request options accepted by {@link CloudTAKAPI.fetch}
@@ -36,6 +37,7 @@ export default class CloudTAKAPI {
     Device: Device;
     Assignment: Assignment;
     Timeline: Timeline;
+    Blob: Blob;
 
     constructor(url: URL | string, auth: APIAuth = new APIAuth()) {
         this.url = url instanceof URL ? url : new URL(url);
@@ -46,6 +48,7 @@ export default class CloudTAKAPI {
         this.Device = new Device(this);
         this.Assignment = new Assignment(this);
         this.Timeline = new Timeline(this);
+        this.Blob = new Blob(this);
     }
 
     /**
@@ -202,5 +205,6 @@ export {
     Event,
     Device,
     Assignment,
-    Timeline
+    Timeline,
+    Blob
 };

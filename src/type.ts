@@ -45,7 +45,7 @@ export default class TypeValidator {
         const firstError = errors.First();
 
         if (opts.verbose) {
-            throw new Error(`Internal Validation Error: ${JSON.stringify(firstError)} -- Body: ${JSON.stringify(body)}`);
+            throw new Error(`Internal Validation Error: ${firstError ? `${firstError.path || '/'} ${firstError.message}` : 'unknown'}`);
         } else {
             throw new Error(`Internal Validation Error`);
         }

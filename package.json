@@ -16,7 +16,7 @@
         "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
         "doc": "typedoc index.ts",
         "typegen": "curl 'https://raw.githubusercontent.com/dfpc-coe/CloudTAK/refs/heads/main/api/derived-types.d.ts' > src/api-types.ts",
-        "build": "node node_modules/typescript7/bin/tsc --build && cp package.json dist/",
+        "build": "tsc --build && cp package.json dist/",
         "pretest": "npm run lint"
     },
     "repository": {
@@ -35,9 +35,8 @@
         "oxlint": "^1.94.0",
         "oxlint-tsgolint": "^7.0.2007",
         "tsx": "^4.23.12",
-        "typedoc": "^0.28.0",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
-        "typescript7": "npm:typescript@^7.0.2"
+        "typedoc-ts7": "^0.28.21",
+        "typescript": "^7.1.2"
     },
     "peerDependencies": {
         "@tak-ps/node-cot": "^14.1.0"
@@ -48,8 +47,8 @@
         "@openaddresses/batch-error": "^2.14.1",
         "@openaddresses/batch-schema": "^10.12.1",
         "@sinclair/typebox": "^0.34.0",
-        "@tak-ps/node-safeurl": "^1.6.0",
-        "@tak-ps/serverless-http": "^3.4.0",
+        "@tak-ps/node-safeurl": "^1.11.0",
+        "@tak-ps/serverless-http": "^4.0.0",
         "@types/aws-lambda": "^8.10.147",
         "@types/jsonwebtoken": "^9.0.1",
         "express": "^5.0.0",

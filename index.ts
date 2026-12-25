@@ -478,7 +478,9 @@ export default class TaskBase {
             }
         }
 
-        if (!headers['Authorization']) {
+        const target = url instanceof URL ? url : new URL(url, this.etl.api);
+
+        if (!headers['Authorization'] && target.origin === new URL(this.etl.api).origin) {
             headers['Authorization'] = `Bearer ${this.etl.token}`;
         }
 
@@ -489,7 +491,7 @@ export default class TaskBase {
 
         opts.headers = headers;
 
-        const res = await fetch(url instanceof URL ? url : new URL(url, this.etl.api), { ...opts, safeUrlAllow: [this.etl.api] });
+        const res = await fetch(target, { ...opts, safeUrlAllow: [this.etl.api] });
 
         if (!res.ok) {
             const body = await res.text();
@@ -985,6 +987,20 @@ export type {
 }
 
 export { CloudTAKAPI, EntityKind, DEFAULT_SCHEMA_ID };
+
+export { EventSync, EventCacheSchema } from './src/sdk/sync.js';
+export type {
+    EventCache,
+    EventSyncOptions,
+    SyncedEvent,
+    SyncedCall,
+    Assignee,
+    Priority,
+    Counts as EventSyncCounts
+} from './src/sdk/sync.js';
+
+export { default as Geocoder, within } from './src/sdk/geocode.js';
+export type { GeocoderOptions, Coordinate, BBox } from './src/sdk/geocode.js';
 export { APIAuth, APIAuthToken, APIAuthLayer, DEFAULT_LAYER_SECRET } from './src/sdk/auth.js';
 export type { APIFetchInit } from './src/sdk/api.js';
 export type {
@@ -1019,7 +1035,12 @@ export type {
     CoreEntityTimelineListQuery,
     CoreEntityTimelineInput,
     CoreEntityTimelineUpsert,
-    CoreEntityTimelineUpdate
+    CoreEntityTimelineUpdate,
+    CoreBlob,
+    CoreBlobList,
+    CoreBlobListQuery,
+    CoreBlobUpdate,
+    CoreBlobUpload
 } from './src/sdk/api/types.js';
 
 export {

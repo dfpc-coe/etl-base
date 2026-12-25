@@ -252,6 +252,10 @@ await this.api.Timeline.upsert(event.id, [{
     type: 'unit', occurred: '2026-11-08T17:02:11Z', author: 'COM7',
     body: 'En Route', metadata: { unit: 'E1', status: 'En Route' }, external_id: 'cad-log-8812'
 }]);
+
+// Files & pictures of an Event or Device
+const photo = await this.api.Blob.upload(event.id, { name: 'scene.jpg', mime: 'image/jpeg', content: buffer });
+await this.api.Blob.update(event.id, photo.id, { remarks: 'North side', captured: '2026-11-08T17:02:11Z' });
 ```
 
 Outside of a task the client is created directly - `APIAuthToken` sends any
@@ -269,6 +273,51 @@ const api = CloudTAKAPI.fromEnv();
 Each method documents the Layer permission (`event:read`, `device:update`...)
 the token must carry. A non-2xx response is thrown as a `batch-error` `Err`
 with the API's status and message.
+
+#### Syncing an external system to Events
+
+`EventSync` keeps one Event per record of an external system - a CAD call, an
+alert - along with its Assignments and Timeline. Records are matched by
+external ID, unchanged records cost no API calls and the Events of records
+that are no longer reported are ended. `Geocoder` places records that arrive
+with an address but no coordinates and requires the `search:read` permission.
+
+```ts
+import { EventSync, EventCacheSchema, Geocoder } from '@tak-ps/etl';
+
+const ephemeral = await this.ephemeral(Type.Object({ events: Type.Optional(EventCacheSchema) }));
+
+const sync = new EventSync(this.api, ephemeral.events ?? {}, {
+    system: 'my-cad',
+    marker: 'My CAD Unit',
+    expireHours: 1
+});
+
+const geocoder = new Geocoder({ api: this.etl.api, fetch: (url) => this.fetch(url), bbox: null });
+
+for (const call of calls) {
+    const coordinates = await geocoder.locate(call.address);
+    if (!coordinates) continue;
+
+    await sync.sync({
+        external: call.id,
+        event: {
+            name: EventSync.clampName(call.title),
+            type: '10034000001100000000',
+            priority: EventSync.priorityOf(call.priority),
+            geometry: { type: 'Point', coordinates },
+            location: call.address,
+            remarks: call.narrative,
+            metadata: {}
+        },
+        assignees: call.units.map((unit) => ({ name: unit, role: '' }))
+    });
+}
+
+await sync.end();
+
+await this.setEphemeral({ events: sync.cache });
+```
 
 ### API
 

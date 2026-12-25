@@ -51,3 +51,15 @@ export type CoreEntityTimelineListQuery = APIQuery<'/api/core/entity/{:entity}/t
 export type CoreEntityTimelineInput = APIBody<'/api/core/entity/{:entity}/timeline', 'post'>;
 export type CoreEntityTimelineUpsert = APIResponse<'/api/core/entity/{:entity}/timeline', 'put'>;
 export type CoreEntityTimelineUpdate = APIBody<'/api/core/entity/{:entity}/timeline/{:entry}', 'patch'>;
+
+export type CoreBlob = APIResponse<'/api/core/entity/{:entity}/blob/{:blob}', 'get'>;
+export type CoreBlobList = APIResponse<'/api/core/entity/{:entity}/blob', 'get'>;
+export type CoreBlobListQuery = APIQuery<'/api/core/entity/{:entity}/blob', 'get'>;
+export type CoreBlobUpdate = APIBody<'/api/core/entity/{:entity}/blob/{:blob}', 'patch'>;
+
+/** A file to upload - `mime` is stored as the content type the file is served with */
+export type CoreBlobUpload = {
+    name: string;
+    mime: string;
+    content: Uint8Array<ArrayBuffer> | string;
+};

@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
             url: req.url || '',
             auth: req.headers.authorization,
             contentType: req.headers['content-type'],
-            body: raw ? JSON.parse(raw) : null,
+            body: raw && req.headers['content-type']?.startsWith('application/json') ? JSON.parse(raw) : raw || null,
         });
 
         if (forced) {
@@ -443,6 +443,47 @@ test('Timeline.update & delete', async () => {
     assert.equal(last().url, '/api/core/entity/ent-1/timeline/tl-1');
     assert.equal(last().body, null);
     assert.deepEqual(res, { status: 200, message: 'Timeline Entry Deleted' });
+});
+
+test('Blob.list & get', async () => {
+    const api = new CloudTAKAPI(base, new APIAuthToken('etl.token'));
+
+    await api.Blob.list('ent 1', { limit: 5, filter: 'scene' });
+    assert.equal(last().method, 'GET');
+    assert.equal(last().url, '/api/core/entity/ent%201/blob?limit=5&filter=scene');
+
+    await api.Blob.get('ent-1', 'blob/1');
+    assert.equal(last().method, 'GET');
+    assert.equal(last().url, '/api/core/entity/ent-1/blob/blob%2F1');
+});
+
+test('Blob.upload: POST multipart/form-data', async () => {
+    const api = new CloudTAKAPI(base, new APIAuthToken('etl.token'));
+
+    await api.Blob.upload('ent-1', { name: 'scene.jpg', mime: 'image/jpeg', content: Buffer.from('fake-jpeg') });
+
+    assert.equal(last().method, 'POST');
+    assert.equal(last().url, '/api/core/entity/ent-1/blob');
+    assert.equal(last().auth, 'Bearer etl.token');
+    assert.match(last().contentType || '', /^multipart\/form-data; boundary=/);
+
+    const body = String(last().body);
+    assert.match(body, /name="file"; filename="scene.jpg"/);
+    assert.match(body, /Content-Type: image\/jpeg/);
+    assert.match(body, /fake-jpeg/);
+});
+
+test('Blob.update & delete', async () => {
+    const api = new CloudTAKAPI(base, new APIAuthToken('etl.token'));
+
+    await api.Blob.update('ent-1', 'blob-1', { remarks: 'North side', captured: null });
+    assert.equal(last().method, 'PATCH');
+    assert.equal(last().url, '/api/core/entity/ent-1/blob/blob-1');
+    assert.deepEqual(last().body, { remarks: 'North side', captured: null });
+
+    await api.Blob.delete('ent-1', 'blob-1');
+    assert.equal(last().method, 'DELETE');
+    assert.equal(last().url, '/api/core/entity/ent-1/blob/blob-1');
 });
 
 test('types: responses are typed from the OpenAPI document', () => {

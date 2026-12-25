@@ -12,6 +12,19 @@
 
 ### Pending Release
 
+### v11.5.0 - 2026-11-25
+
+- :bug: `fetch()` & `CloudTAKAPI.fetch()` attached the Layer token to any absolute URL - the token is now only sent to the origin of `ETL_API`
+- :bug: A Layer environment that failed validation in `env()` was thrown, and logged, in full - secrets included. The error now carries only the path & message of the first failure
+- :arrow_up: Require `@tak-ps/node-safeurl` v1.11.0 - guards the connect address against DNS rebinding and drops credential headers on a cross-origin redirect
+- :arrow_up: Update `@tak-ps/serverless-http` to v4 - unmatched webhook routes now return a `404` instead of crashing the Lambda
+- :arrow_up: Build & document with TypeScript 7 alone, replacing `typedoc` with `typedoc-ts7`
+- :tada: Add `blob` permission - `create`, `read`, `update` & `delete` - for the files & pictures of a CoreEvent or CoreDevice
+- :tada: Add `api.Blob` to the CloudTAK SDK - `list`, `get`, `upload`, `update` & `delete` on `/api/core/entity/:entity/blob` with `CoreBlob*` types
+- :arrow_up: Regenerate `api-types` from CloudTAK
+- :tada: Add `EventSync` - keeps CloudTAK Events, Assignments & Timelines in step with the records of an external system, ending the Events of records that are no longer reported
+- :tada: Add `Geocoder` - resolves free form addresses through the CloudTAK Search API, optionally bounded by a `BBox`
+
 ### v11.4.1 - 2026-11-24
 
 - :arrow_up: Update all GH Action Dependencies to latest versions
