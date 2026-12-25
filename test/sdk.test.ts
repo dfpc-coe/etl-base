@@ -285,7 +285,8 @@ test('TaskBase: exposes a CloudTAKAPI authenticated as the Layer', () => {
 
     assert.ok(task.api instanceof CloudTAKAPI);
     assert.equal(task.api.url.href, `${base}/`);
-    assert.equal((task.api.auth as APIAuthToken).token, 'etl.layer-token');
+    assert.ok(task.api.auth instanceof APIAuthToken);
+    assert.equal(task.api.auth.token, 'etl.layer-token');
 });
 
 test('Assignment.list: GET /api/core/event/:event/assignment with query', async () => {

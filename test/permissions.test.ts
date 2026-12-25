@@ -105,9 +105,7 @@ test('hasPermission', async (t) => {
     await t.test('fetchLayer rejects a Layer without permissions', async () => {
         const stripped = http.createServer((req, res) => {
             res.setHeader('Content-Type', 'application/json');
-            const { permissions, ...rest } = layerBody;
-            void permissions;
-            res.end(JSON.stringify(rest));
+            res.end(JSON.stringify({ ...layerBody, permissions: undefined }));
         });
 
         await new Promise<void>((resolve) => { stripped.listen(0, resolve); });

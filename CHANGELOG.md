@@ -12,6 +12,10 @@
 
 ### Pending Release
 
+### v11.5.1 - 2026-11-25
+
+- :bug: Fix failing lint error
+
 ### v11.5.0 - 2026-11-25
 
 - :bug: `fetch()` & `CloudTAKAPI.fetch()` attached the Layer token to any absolute URL - the token is now only sent to the origin of `ETL_API`
