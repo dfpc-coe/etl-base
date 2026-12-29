@@ -117,7 +117,7 @@ test('PERMISSIONS', () => {
         'mission-feature': ['create', 'read', 'delete'],
         'mission-layer': ['create', 'read', 'update', 'delete'],
         'mission-log': ['create', 'read', 'update', 'delete'],
-        'mission-file': ['create', 'delete'],
+        'mission-file': ['create', 'read', 'delete'],
         'mission-user': ['create', 'read', 'update', 'delete'],
     });
 });

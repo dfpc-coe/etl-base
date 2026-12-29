@@ -12,6 +12,10 @@
 
 ### Pending Release
 
+### v11.6.0 - 2026-11-29
+
+- :tada: Add the `mission-file:read` permission - reading the files of a Mission (its file list and the files in its archive) - Credit Fazar Echi - BTY-2026-12-26-Layer-Token-Mission-Read-Returns-Features-And-Logs
+
 ### v11.5.1 - 2026-11-25
 
 - :bug: Fix failing lint error
